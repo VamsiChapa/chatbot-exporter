@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Centific Chatbot Exporter — Feedback</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: linear-gradient(180deg, #f0f4fa 0%, #e8edf5 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #111827;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 24px rgba(0, 87, 255, 0.08), 0 2px 12px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e5e8ef;
+      max-width: 520px;
+      width: 100%;
+      padding: 40px 40px 36px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .logo-mark-img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .logo-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .logo-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: #5c6370;
+    }
+
+    .proprietary-banner {
+      font-size: 11px;
+      line-height: 1.45;
+      color: #5c6370;
+      background: rgba(0, 87, 255, 0.06);
+      border: 1px solid rgba(0, 87, 255, 0.12);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 24px;
+    }
+
+    .proprietary-banner strong {
+      color: #0057ff;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #111;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    select, textarea, input[type="text"], input[type="email"] {
+      width: 100%;
+      border: 1.5px solid #ddd;
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: #1a1a1a;
+      background: #fafafa;
+      transition: border-color 0.15s;
+      outline: none;
+      font-family: inherit;
+    }
+
+    select:focus, textarea:focus, input:focus {
+      border-color: #0057ff;
+      background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .star-row {
+      display: flex;
+      gap: 6px;
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+    }
+
+    .star-row input { display: none; }
+
+    .star-row label {
+      font-size: 28px;
+      color: #ddd;
+      cursor: pointer;
+      margin-bottom: 0;
+      transition: color 0.1s;
+      font-weight: normal;
+    }
+
+    .star-row input:checked ~ label,
+    .star-row label:hover,
+    .star-row label:hover ~ label {
+      color: #f5a623;
+    }
+
+    .divider {
+      height: 1px;
+      background: #eee;
+      margin: 24px 0;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    button[type="submit"] {
+      background: linear-gradient(135deg, #0057ff 0%, #0082ff 55%, #00c2ff 140%);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 11px 28px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    button[type="submit"]:hover { opacity: 0.88; }
+    button[type="submit"]:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .skip-link {
+      font-size: 13px;
+      color: #999;
+      text-decoration: none;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .skip-link:hover { color: #555; }
+
+    /* Success state */
+    #success-state {
+      display: none;
+      text-align: center;
+      padding: 16px 0 8px;
+    }
+
+    #success-state .checkmark {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    #success-state h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    #success-state p {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .error-msg {
+      display: none;
+      color: #c0392b;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .card-footer-brand {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+      text-align: center;
+      font-size: 11px;
+      color: #8b919a;
+    }
+
+    .card-footer-brand a {
+      color: #0057ff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .card-footer-brand a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+
+    <!-- Logo (same mark as centific.com — Framer CDN so this page works when hosted standalone) -->
+    <div class="logo">
+      <img
+        class="logo-mark-img"
+        src="https://framerusercontent.com/images/x7HUSw1rmJb5UO7BQi0AN75SdeI.png"
+        width="40"
+        height="40"
+        alt="Centific"
+      />
+      <div class="logo-copy">
+        <span class="logo-text">Centific</span>
+        <span class="logo-sub">Chatbot conversation exporter</span>
+      </div>
+    </div>
+
+    <p class="proprietary-banner">
+      <strong>Proprietary Centific software.</strong> This tool is owned by Centific and is provided only for authorized data-collection programs. Unauthorized copying or distribution is prohibited.
+    </p>
+
+    <!-- Form state -->
+    <div id="form-state">
+      <h1>Sorry to see you go 👋</h1>
+      <p class="subtitle">
+        The <strong>Centific Chatbot Exporter</strong> has been removed from your Chrome.
+        A quick note on your experience helps us improve the tool for other participants.
+      </p>
+
+      <!--
+        SETUP INSTRUCTIONS (remove this comment before deploying):
+        1. Go to https://formspree.io and create a free account
+        2. Create a new form — set the recipient email to vamsi.chapa@centific.com
+        3. Copy the form action URL (e.g. https://formspree.io/f/xyzxyzxy)
+        4. Replace the action attribute below with your Formspree URL
+        5. Host this file on GitHub Pages or any static host
+        6. Update the setUninstallURL in background.js to point to the hosted URL
+      -->
+      <form
+        id="feedback-form"
+        action="https://formspree.io/f/mjgpabgo"
+        method="POST"
+      >
+        <!-- Hidden fields for context -->
+        <input type="hidden" name="_subject" value="Centific Chatbot Exporter — Uninstall Feedback" />
+        <input type="hidden" name="_replyto" value="vamsi.chapa@centific.com" />
+
+        <!-- Reason -->
+        <div class="field">
+          <label for="reason">Why are you removing the extension?</label>
+          <select id="reason" name="reason" required>
+            <option value="" disabled selected>Select a reason…</option>
+            <option value="task_complete">My data collection task is complete</option>
+            <option value="not_working">It wasn't working correctly</option>
+            <option value="missing_feature">Missing a feature I needed</option>
+            <option value="performance">It was slowing down my browser</option>
+            <option value="privacy">Privacy / data concerns</option>
+            <option value="no_longer_needed">No longer participating in the program</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <!-- Star rating -->
+        <div class="field">
+          <label>Overall experience with the extension</label>
+          <div class="star-row">
+            <input type="radio" id="s5" name="rating" value="5" />
+            <label for="s5" title="Excellent">&#9733;</label>
+            <input type="radio" id="s4" name="rating" value="4" />
+            <label for="s4" title="Good">&#9733;</label>
+            <input type="radio" id="s3" name="rating" value="3" />
+            <label for="s3" title="Average">&#9733;</label>
+            <input type="radio" id="s2" name="rating" value="2" />
+            <label for="s2" title="Poor">&#9733;</label>
+            <input type="radio" id="s1" name="rating" value="1" />
+            <label for="s1" title="Very poor">&#9733;</label>
+          </div>
+        </div>
+
+        <!-- Free-text feedback -->
+        <div class="field">
+          <label for="feedback">Anything you'd like us to know? <span style="font-weight:400;color:#999">(optional)</span></label>
+          <textarea
+            id="feedback"
+            name="feedback"
+            placeholder="Issues you encountered, features you'd like, anything that could make this better…"
+          ></textarea>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="btn-row">
+          <button type="submit" id="submit-btn">Send feedback</button>
+          <button type="button" class="skip-link" onclick="skipFeedback()">Skip — just close</button>
+        </div>
+
+        <p class="error-msg" id="error-msg">
+          Something went wrong. Please email feedback directly to
+          <a href="mailto:vamsi.chapa@centific.com">vamsi.chapa@centific.com</a>.
+        </p>
+      </form>
+    </div>
+
+    <!-- Success state -->
+    <div id="success-state">
+      <div class="checkmark">✅</div>
+      <h2>Thanks for the feedback!</h2>
+      <p>Your response helps us improve the tool for other Centific program participants.<br>You can close this tab.</p>
+    </div>
+
+    <footer class="card-footer-brand">
+      © Centific · Proprietary · <a href="https://www.centific.com/" target="_blank" rel="noopener noreferrer">centific.com</a>
+    </footer>
+
+  </div>
+
+  <script>
+    const form = document.getElementById('feedback-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const errorMsg = document.getElementById('error-msg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+      errorMsg.style.display = 'none';
+
+      try {
+        const data = new FormData(form);
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: data,
+          headers: { 'Accept': 'application/json' }
+        });
+
+        if (response.ok) {
+          document.getElementById('form-state').style.display = 'none';
+          document.getElementById('success-state').style.display = 'block';
+        } else {
+          throw new Error('Non-OK response');
+        }
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send feedback';
+        errorMsg.style.display = 'block';
+      }
+    });
+
+    function skipFeedback() {
+      window.close();
+      // If window.close() is blocked (not opened by script), show a message
+      setTimeout(() => {
+        document.getElementById('form-state').innerHTML =
+          '<p style="color:#666;font-size:14px;padding:16px 0">You can close this tab.</p>';
+      }, 200);
+    }
+  </script>
+</body>
+</html>
